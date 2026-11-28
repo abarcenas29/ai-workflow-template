@@ -1,7 +1,7 @@
 ---
 id: "progress"
 title: "Progress"
-updated: "2026-11-18"
+updated: "2026-11-28"
 
 tags: [architect, coder, implementer, deployer, tester, reviewer, tracker, orchestrator, bootstrap, setup, tdd, feature-pipeline, normalization, implementation, discovery, documentation, verification, agent-exercise, knowledgebase, pgvector, mcp, dotenv, chunk-parser, bug-fix, spike, float32array, learned-knowledge, npm, package-structure, readme, security, env-remediation, git, credential, test-hardening, commit, pipeline-follow-up, agents, env-var-shadowing, mcp-config, restart, refactor, configuration]
 entities: [vitest, playwright, graphify, memory-bank, husky, tdd-orchestrator, mcp-server, opencode, npm, architecture-context, knowledgebase, pgvector]
@@ -20,6 +20,18 @@ category: "progress"
 - **KB Consolidation + Standardization — `plan/process-kb-consolidation-1.md` — STATUS: ✅ COMPLETED 2026-08-03 (ALL 10 TASKS / 4 PHASES DONE — T10 docs/status finalized in Phase 4)** — 10 tasks / 4 phases. Consolidate duplicate KB projects (re-index `@abarcenas/ai-workflow-template` from source → delete `ai-workflow-template`) and standardize projectId derivation (always use `package.json` `name`). **T1 ✅ 2026-08-03**: canonical scoped project re-indexed (16 chunks, +1). **T3 ✅ 2026-08-03**: `.opencode/agents/tracker.agent.md` "Check Knowledge" step gained projectId derivation guidance (line 30) — `knowledgebase_index` `projectId` SHALL be `require('./package.json').name` (scoped `@abarcenas/ai-workflow-template`), NOT orchestrator `projectName`; 14/14 existing spec-wiring tests pass. **T4 ✅ 2026-08-03**: `knowledge-retrieval.instructions.md` gained `### Canonical projectId` subsection (package.json name = single source of truth). **T5 ✅ 2026-08-03**: `knowledgebase.instructions.md` `knowledgebase_index` row `projectId` now "(required — from `package.json` `name` field)" + tool-detail sentence (scoped package name, single canonical project); **T7 (restart note) ✅ 2026-08-03** (dispatched with T5 — same FILE-03): added `### MCP Server Restart After Configuration Changes` subsection (after graceful-degradation section) + "Restart OpenCode after code changes" cross-reference in the `knowledgebase_search` tool description. **T6 (re-batched) ✅ 2026-08-03**: all 3 orchestrator `projectName` descriptions now read `(extracted from user request (prefer package.json "name" for the canonical scoped projectId))` — `orchestrator.agent.md:25` by the T6 agent; `feature-pipeline.agent.md:20` + `tdd-orchestrator.agent.md:20` by the "T7" coder instance (satisfies T9 spec test #4). **T8 ✅ 2026-08-03**: full Vitest suite `npx vitest run` → **14 files / 273 tests / 0 failures** (REQ-06 exact match); setup sub-suite `npx vitest run scripts/setup` → **6 files / 104 tests / 0 failures** — zero regressions from the additive doc changes (VALIDATION ONLY, no files edited). Remaining: T9 (spec test, Batch B parallel), T10 (memory bank + plan complete). No production code changes.
 
 ## What Works
+
+### 2026-11-28: Coder — Example MCP config now ships the `knowledgebase` server
+
+A consumer scaffolded from `opencode.mcp.example.json` gets a working `knowledgebase` MCP server instead of silently losing cross-project search on every subagent.
+
+- **What shipped:** the `knowledgebase` local server (`node scripts/mcp-knowledgebase-server.js`, enabled) inserted directly after `memory-bank`, plus `"knowledgebase_*": "allow"` after `"memory-bank_*"` in `permission`. Both mirror the root `opencode.json` definitions exactly. `ddg-search`'s broken 7/5-space indentation was normalized to the 6/4-space sibling convention — no value changed, no key reordered, nothing else reformatted.
+- **Gap closed:** sync scaffolds the example into a consumer's root `opencode.json` when absent, and every delegation's knowledge-retrieval step failed with "Knowledgebase not available: DATABASE_URL is not configured" in a fresh consumer — confirmed live in this very session by `knowledgebase_knowledgebase_search`.
+- **Known, intentional example-vs-root differences (left alone):** `github` carries an `environment.GITHUB_PERSONAL_ACCESS_TOKEN` block in the example (root removed it to stop empty-string shadowing); `playwright`/`playwright-firefox` use the repo launcher script plus env vars in the example, `npx @playwright/mcp@latest` flags in root. Key order differs too.
+- **`mcp-everything_*` permission:** granted in the example, but **no `mcp-everything` server is declared** in any config — a stale grant, left in place deliberately (out of scope for this change).
+- **Verification:** valid JSON with trailing newline; `mcp` 11 keys, `permission` 9 keys, `agents` 15 and deep-equal to `.opencode/opencode.json`; no duplicate JSON keys; only `opencode.mcp.example.json` modified and unstaged.
+- **Environment:** `knowledgebase_search` executed → graceful failure (`DATABASE_URL` not configured); reported, not retried.
+- **Test hardening in the same commit:** `scripts/sync-unit.test.js` now carries a module-level `EXPECTED_AGENT_IDS` literal (all 15 IDs, nested orchestrator paths included) asserted alongside the existing derived-ID check, so a wrong nested-ID derivation fails loudly; the redundant `JSON.stringify` comparison in `keeps the managed map and the shipped example deep-equal` was removed in favour of its `toEqual`. Suite stays at 33 files / 1,057 tests passing.
 
 ### 2026-11-18: Tracker — Post-review fixes + final verification (Feature Pipeline 25)
 

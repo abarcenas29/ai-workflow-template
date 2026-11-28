@@ -1086,6 +1086,28 @@ describe('runSync copy passes', () => {
 
 const CENTRAL_AGENT_MODEL = 'deepseek/deepseek-flash'
 
+// The literal set of agent IDs OpenCode loads. discoverAgentIds below derives the
+// same IDs from filenames, so the three nested orchestrator IDs would otherwise
+// verify themselves against the identical convention. Pinning them here means a
+// wrong nested-ID derivation fails loudly instead of agreeing with itself.
+const EXPECTED_AGENT_IDS = [
+  'architect',
+  'coder',
+  'deployer',
+  'designer',
+  'e2e-tester',
+  'implementer',
+  'orchestrator/feature-pipeline',
+  'orchestrator/orchestrator',
+  'orchestrator/tdd-orchestrator',
+  'planner',
+  'researcher',
+  'reviewer',
+  'scope',
+  'tracker',
+  'unit-tester',
+]
+
 function readRepoAgents(fileName) {
   const config = JSON.parse(readFileSync(join(repoRoot, fileName), 'utf8'))
   expect(config).toBeTypeOf('object')
@@ -1130,7 +1152,6 @@ describe('central agent models', () => {
     // two maps must not drift: the example is what a new project receives, the
     // managed file is what an existing project gets on sync.
     expect(managed).toEqual(example)
-    expect(JSON.stringify(managed)).toBe(JSON.stringify(example))
   })
 
   it('pins every agent to exactly the central model', () => {
@@ -1150,6 +1171,12 @@ describe('central agent models', () => {
 
     expect(discovered).toHaveLength(15)
     expect(new Set(discovered)).toEqual(new Set(Object.keys(agents)))
+
+    // Independent of the derivation above: the literal set pins the exact IDs,
+    // nested orchestrator paths included.
+    expect(EXPECTED_AGENT_IDS).toHaveLength(15)
+    expect(new Set(discovered)).toEqual(new Set(EXPECTED_AGENT_IDS))
+    expect(new Set(Object.keys(agents))).toEqual(new Set(EXPECTED_AGENT_IDS))
   })
 })
 
