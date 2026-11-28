@@ -1086,10 +1086,11 @@ describe('runSync copy passes', () => {
 
 const CENTRAL_AGENT_MODEL = 'deepseek/deepseek-flash'
 
-// The literal set of agent IDs OpenCode loads. discoverAgentIds below derives the
-// same IDs from filenames, so the three nested orchestrator IDs would otherwise
-// verify themselves against the identical convention. Pinning them here means a
-// wrong nested-ID derivation fails loudly instead of agreeing with itself.
+// The literal set of agent IDs OpenCode loads, pinned by hand because the config
+// is a committed literal rather than generated. Its real value is the
+// coordinated-drift case: an agent file renamed together with its key in both
+// maps, which the count check and the derived-vs-keys check below cannot detect.
+// For simply adding an agent it is defence-in-depth; those two catch it first.
 const EXPECTED_AGENT_IDS = [
   'architect',
   'coder',
