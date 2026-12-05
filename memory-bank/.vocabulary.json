@@ -67,6 +67,7 @@
       "learned-knowledge",
       "mcp",
       "mcp-config",
+      "oidc",
       "package-structure",
       "pgvector",
       "pipeline-follow-up",
@@ -75,6 +76,7 @@
       "restart",
       "security",
       "test-hardening",
+      "trusted-publishing",
       "vocabulary"
     ]
   },

@@ -3593,6 +3593,139 @@ Re-ran all four declared gates after the reviewer's two MAJOR fixes (`resolvePru
 
 ---
 
+## npm Trusted Publishing (OIDC) Migration — Pipeline Summary
+
+**Date:** 2026-12-05
+**Status:** ✅ SUCCESS — migration implemented, verified, reviewed and opened as **PR #53**. **Not merged, not published.** The first live OIDC publish is the outstanding post-merge action.
+**Pipeline:** implementer (plan) → coder (4 parallel tasks) → unit-tester (regression gates) → reviewer → deployer (commit + PR) → tracker (this entry)
+**Coverage:** 96.45 statements / 93.51 branches / 97.21 functions / 96.70 lines — **33 files / 1,057 tests**, 0 failures
+
+### Summary
+
+The publish workflow no longer uses a long-lived npm token. `.github/workflows/npm-publish.yml` now authenticates with npm Trusted Publishing over GitHub OIDC (`id-token: write`, `contents: read`), installs `npm@^11.5.1` itself because Node 22 ships an older npm, asserts the toolchain with a `node -e` floor check, and runs a bare `npm publish` with no `env:` block. README, CONTRIBUTING and CHANGELOG document the new release path, its 2-day validation window, automatic provenance, and the post-publish hardening order. The change is CI-workflow plus documentation only — no production code, no test change — and is open for review as PR #53.
+
+### Files Produced / Modified
+
+| File | Description |
+|---|---|
+| `plan/upgrade-npm-trusted-publishing-v1.md` | Implementation plan: 5 tasks / 3 batches (A = workflow, B = docs ∥, C = verification); REQ-001..010 and SEC-001..005 mapped |
+| `.github/workflows/npm-publish.yml` | OIDC auth; `npm@^11.5.1` installed before use; `node -e` assertion that node ≥ 22.14.0 and npm ≥ 11.5.1; bare `npm publish`, no `env:`, no secret reference; triggers and duplicate-version guard unchanged |
+| `README.md` | Trusted-publisher setup, toolchain floor, 2-day window, automatic provenance, post-publish 2FA/token revocation, consumer adaptation note |
+| `CONTRIBUTING.md` | Releasing rewritten for OIDC: floors, window, retry text, conditional manual escape hatch, hardening order |
+| `CHANGELOG.md` | New `## Unreleased` → `### Changed` with four bullets |
+
+### Key Decisions
+
+- **The workflow installs `npm@^11.5.1` instead of relying on the bundled npm.** Node 22 ships npm 10.9.9, below the 11.5.1 floor Trusted Publishing requires. The plan surfaced this before implementation, so the install step is a requirement of the design, not a workaround added later.
+- **The toolchain floor is asserted, not assumed.** A `node -e` semver check fails the job loudly if either component is below the floor, rather than producing an opaque `ENEEDAUTH` at publish time.
+- **`npm publish` runs bare.** No `env:` and no token plumbing: any reintroduced secret reference would be a visible diff, and the workflow greps clean today.
+- **The manual token path survives only as a documented emergency hatch** in `CONTRIBUTING.md`, conditional and explicitly ordered after the hardening step.
+- **PR built from `origin/main` in a temporary worktree with `SKIP_BUMP=1`.** The checked-out branch carried unrelated commits and the tree held orchestrator-owned log edits; the worktree kept the PR scoped and the version untouched. The worktree was removed, the branch kept.
+
+### Validation
+
+| Gate | Result |
+|---|---|
+| `npx vitest run` | PASSED — exit 0, 33 files, 1,057 tests |
+| `npx vitest run --coverage` | PASSED — 96.45 / 93.51 / 97.21 / 96.70 |
+| `HEADLESS=true npm test` | PASSED — 7 passed + 1 pre-existing skip |
+| `node scripts/validate-memory-schema.js` | PASSED — exit 0 (vacuous on a clean index) |
+| YAML parse (`js-yaml@4`) | PASSED — `name, on, permissions, concurrency, jobs` |
+| Secret-reference scan | PASSED — zero `NPM_TOKEN` / `NODE_AUTH_TOKEN` / `secrets.` in the workflow |
+| Floor assertion, run verbatim | PASSED — `Toolchain OK: node 25.9.0, npm 11.12.1` |
+| Merge delta | **0** — main 1,057 → working tree 1,057; the +8 over a 2026-11-10 figure is pre-existing main drift |
+
+Discrimination was proven, not asserted: injecting a token turned the grep red, breaking indentation turned the YAML parser red at the offending line, and `npm:"9.0.0"` / `node:"22.0.0"` mutants each failed the floor check naming the right component, while the unmutated control stayed green.
+
+### Review Outcome
+
+**APPROVE — 0 BLOCKING / 0 MAJOR.** All REQ-001..010 and SEC-001..005 satisfied. One MINOR (workflow-scoped `id-token: write` means `npm ci` lifecycle scripts share the OIDC space; optional job split) and two NITs (single-quote fragility in `node -e`; plan wording for a grep that also matches comments) were recorded as non-blocking.
+
+### Notes / Follow-up
+
+- **The first live OIDC publish must happen before the trusted-publisher configuration's validation window lapses** — npmjs.com showed the deadline as **2026-12-07 03:28 UTC**. Failure mode to watch is `ENEEDAUTH`.
+- **After the first success**, in order: npmjs.com → Settings → Publishing access → "Require two-factor authentication and disallow tokens"; revoke the old granular tokens; only then delete the GitHub `NPM_TOKEN` secret (DEP-006).
+- **Optional hardening:** split install/test into a job without `id-token: write` and gate publish via `needs:`.
+- PR #53 (https://github.com/abarcenas29/ai-workflow-template/pull/53) is open against `main` at commit `513c4a4`; nothing was merged, deleted, or published by this pipeline.
+
+---
+
+## npm Trusted Publishing (OIDC) Migration — Review
+
+**Date:** 2026-12-05
+**Status:** ✅ SUCCESS
+
+### Summary
+
+Security-focused review of the npm trusted-publishing (OIDC) migration. Verdict: APPROVE — no blocking or major findings. The workflow authenticates via OIDC only (`id-token: write`, `contents: read`), contains no `NPM_TOKEN`/`NODE_AUTH_TOKEN`/`secrets.` reference, and the `node -e` toolchain assertion is valid YAML/bash with a correct numeric semver comparison. One minor least-privilege hardening note and two nits.
+
+### Files Reviewed
+
+| File | Verdict |
+|---|---|
+| `.github/workflows/npm-publish.yml` | ✅ OIDC-only, guards intact, publish step bare (`run: npm publish`, no `env:`) |
+| `README.md` | ✅ trusted-publisher setup matches the workflow and `package.json` |
+| `CONTRIBUTING.md` | ✅ release flow accurate; escape hatch intentionally retained |
+| `CHANGELOG.md` | ✅ `## Unreleased`, no invented version |
+| `plan/upgrade-npm-trusted-publishing-v1.md` | ✅ REQ-001..010 / SEC-001..005 mapped |
+
+### Findings
+
+- 🟡 MINOR — `permissions` are workflow-scoped; `npm ci` (dependency lifecycle scripts: `better-sqlite3`, `prepare: husky`) runs in the same job as `id-token: write`, so dependency code could request an OIDC token matching the trusted publisher. Fix: split install/test into a job without `id-token: write` and gate publish via `needs:`. npm's own example accepts single-job; not merge-blocking.
+- 🔵 NIT — `node -e '…'` (L96-118) relies on zero single quotes in the JS body; a future apostrophe breaks bash quoting. A quoted heredoc (`node <<'NODE'`) removes the risk.
+- 🔵 NIT — plan TEST-004 says "one hit each"; `contents: read` / `id-token: write` also appear in explanatory comments, so a naive grep counts 2. Test-criterion wording only.
+
+### Key Decisions
+
+- Emergency token escape hatch (CONTRIBUTING:82-96) judged correct as-is: satisfies SEC-005, documents the deliberate trade-off, gated by the hardening step. No change.
+- Gate numbers cited from the unit-tester, not re-run (outside the reviewer grant).
+
+### Notes / Follow-up
+
+- Post-merge TEST-010 (first live OIDC publish) remains the real validation; `ENEEDAUTH` is the failure to watch.
+- Optional: apply the `id-token` job-split hardening before or after merge.
+- Operational, unverifiable in-repo: deletion of the GitHub `NPM_TOKEN` secret (DEP-006) after the first successful OIDC publish.
+
+## npm Trusted Publishing (OIDC) Migration — Close-Out (PR #53)
+
+**Date:** 2026-12-05
+**Status:** ✅ SUCCESS
+
+### Summary
+
+Committed the approved migration, pushed `ci/npm-trusted-publishing`, and opened **PR #53** against `main` — no merge, no branch deletion, no live publish. Commit `513c4a4` carries five files: the OIDC workflow, the two setup docs, the changelog entry, and the implementation plan. Built in a worktree off `origin/main`, so the orchestrator-owned working-tree edits were not disturbed.
+
+### Files Produced / Modified
+
+| File | Description |
+|---|---|
+| `.github/workflows/npm-publish.yml` | OIDC auth (`id-token: write` / `contents: read`); installs `npm@^11.5.1`; `node -e` floor assertion (node ≥ 22.14.0, npm ≥ 11.5.1); bare `npm publish`, no `env:`; guards/triggers unchanged |
+| `README.md` | Trusted-publisher setup, toolchain floor, 2-day window, automatic provenance, post-publish 2FA/token revocation, consumer adaptation note |
+| `CONTRIBUTING.md` | Releasing rewritten for OIDC: floors, 2-day window, retry text, conditional escape hatch, hardening order |
+| `CHANGELOG.md` | New `## Unreleased` → `### Changed` (4 bullets) |
+| `plan/upgrade-npm-trusted-publishing-v1.md` | Implementation plan (new) |
+
+### Key Decisions
+
+- **PR built from `origin/main` in a separate worktree.** The checked-out branch (`feat/simplify-prose`) carried four unrelated commits, and the tree held orchestrator-owned log edits; a worktree kept the PR scoped without touching either.
+- **`SKIP_BUMP=1` used.** Suppressed the Husky pre-commit version bump so `package.json` stayed at main's version.
+- **Commit body states the security rationale.** OIDC + `id-token: write` replaces the long-lived `NPM_TOKEN`; the npm floor and the removed secret reference are called out explicitly.
+- **PR body flags the post-merge action.** First live OIDC publish must land inside the 2-day validation window, `ENEEDAUTH` is the failure to watch, and the revert path depends on the secret still existing.
+
+### Validation
+
+- YAML parses (ruby/psych); `permissions` = `{contents: read, id-token: write}`; publish step is `{name: "Publish to npm", run: "npm publish"}` with no `env` key.
+- Toolchain assertion extracted verbatim from the workflow and executed: `Toolchain OK: node 25.9.0, npm 11.12.1`, exit 0.
+- `grep -nE 'NPM_TOKEN|NODE_AUTH_TOKEN|secrets\.'` on the workflow → no matches.
+- `package.json`, `.github/workflows/pr-test.yml`, and dated `docs/research-*` / `docs/spike-*` untouched (0 files in the diff).
+- Regression gates inherited from the test step: 1,057 unit tests, 7 e2e passed + 1 pre-existing skip, coverage ≥ 96/93/97/96.
+
+### Notes / Follow-up
+
+- **Post-merge, human-driven:** complete the first OIDC publish before the trusted-publisher configuration's 2-day window lapses; then enable "disallow tokens", require 2FA, and revoke old granular tokens (deleting the GitHub `NPM_TOKEN` secret is safe only after that first success).
+- Optional hardening left open by the reviewer: split install/test into a job without `id-token: write` and gate publish with `needs:`.
+- Local branch `ci/npm-trusted-publishing` and remote branch both point at `513c4a4`; the temporary worktree was removed, the branch was kept.
+
 ## Feature Pipeline 26: Plain-Terms Gate Line — A Fifth Bold Line Above the Verbatim Relay
 
 **Date:** 2026-12-05

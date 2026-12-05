@@ -8,6 +8,13 @@
 #   the PR merges is the version that gets published.
 # - Safety: a preflight step hard-fails if that exact version is already on the
 #   registry, so a duplicate merge fails loudly instead of silently no-op'ing.
+# - Auth: npm Trusted Publishing (OIDC) — there is no repository secret. The job
+#   needs npm >= 11.5.1 and Node >= 22.14.0, so it installs npm@^11.5.1 and asserts
+#   both before publishing. Provenance is generated automatically because the repo
+#   and the package are public.
+# - External dependency: a trusted publisher must exist on npmjs.com for
+#   abarcenas29/ai-workflow-template, workflow npm-publish.yml. Without it the
+#   publish step has no credential at all.
 
 name: Publish to npm
 
@@ -17,6 +24,9 @@ on:
       - main
   workflow_dispatch:
 
+# id-token: write is the entire credential — the OIDC token is exchanged for a
+# short-lived publish token, so nothing is stored. contents: read is all that
+# actions/checkout needs.
 permissions:
   contents: read
   id-token: write
@@ -39,14 +49,18 @@ jobs:
       - uses: actions/checkout@v4
 
       # A manual run may be started against any ref, and it would publish that
-      # ref's tree with the real NPM_TOKEN and a provenance attestation. Only
-      # main is releasable.
+      # ref's tree with the real publish credentials (OIDC) and a provenance
+      # attestation. Only main is releasable.
       - name: Require main for manual runs
         if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
         run: |
           echo "::error::Manual publishes must run against refs/heads/main (got ${GITHUB_REF})."
           exit 1
 
+      # Node 22 is the engines floor and matches pr-test.yml. Its bundled npm is
+      # 10.9.x, and trusted publishing needs >= 11.5.1, so the CLI is upgraded in
+      # a dedicated step below. No package-manager cache here: a release build must
+      # not restore a stale node_modules and publish from it.
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -67,6 +81,41 @@ jobs:
           CI: true
           # The config defaults to headed mode; CI runners have no display.
           HEADLESS: 'true'
+
+      # Trusted publishing needs npm >= 11.5.1 for the OIDC exchange; Node 22
+      # ships 10.9.x, so upgrade the CLI before it is used to publish.
+      - name: Install npm CLI for trusted publishing
+        run: npm install -g npm@^11.5.1
+
+      # Fail fast with a readable message if the runner image ever ships a
+      # toolchain below the floor, instead of letting `npm publish` fail with an
+      # opaque OIDC error. Real semver comparison — string equality would accept
+      # "9.0.0".
+      - name: Verify trusted-publishing toolchain
+        run: |
+          node -e '
+            const { execSync } = require("child_process");
+            const got = {
+              node: process.versions.node,
+              npm: execSync("npm --version").toString().trim(),
+            };
+            const min = { node: [22, 14, 0], npm: [11, 5, 1] };
+            const parse = (version) => version.split(".").map((part) => Number.parseInt(part, 10));
+            const compare = (a, b) => {
+              for (let i = 0; i < Math.max(a.length, b.length); i += 1) {
+                const delta = (a[i] ?? 0) - (b[i] ?? 0);
+                if (delta !== 0) return delta < 0 ? -1 : 1;
+              }
+              return 0;
+            };
+            for (const name of ["node", "npm"]) {
+              if (compare(parse(got[name]), min[name]) < 0) {
+                console.error(`::error::${name} ${got[name]} is below the ${min[name].join(".")} floor required for npm Trusted Publishing.`);
+                process.exit(1);
+              }
+            }
+            console.log(`Toolchain OK: node ${got.node}, npm ${got.npm} (floors node 22.14.0 / npm 11.5.1).`);
+          '
 
       # Refuse to publish a version that already exists. Without this, merging a PR
       # that forgot to bump package.json fails deep inside `npm publish` with an
@@ -100,7 +149,9 @@ jobs:
 
           echo "Version ${VERSION} is unpublished — proceeding."
 
+      # Authentication is OIDC: the id-token permission above is the credential and
+      # no token is passed here. `access` and `provenance` come from package.json
+      # publishConfig; provenance is generated automatically on a public repo, so
+      # `--provenance` and `--access public` were dropped for one source of truth.
       - name: Publish to npm
-        run: npm publish --access public --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish

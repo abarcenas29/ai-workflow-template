@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **Publishing migrated to npm Trusted Publishing (OIDC).** The `NPM_TOKEN`
+  secret and the `NODE_AUTH_TOKEN` environment variable are gone from
+  `.github/workflows/npm-publish.yml` and from the setup documentation; the
+  publish job authenticates through GitHub's OIDC identity instead.
+- **The publish job now pins the toolchain.** It installs `npm@^11.5.1` on
+  Node 22 and hard-fails if the runtime is below Node 22.14.0 or npm below
+  11.5.1, because Trusted Publishing requires those minimums.
+- **`npm publish` is now called plain.** `access` and `provenance` come from
+  `publishConfig`, and provenance is generated automatically from the OIDC
+  token rather than requested on the command line.
+- **Consumers who adapt the shipped workflow must configure their own trusted
+  publisher** in the npm registry settings for their package.
+
 ## 2.3.0 — 2026-11-04
 
 ### Fixed

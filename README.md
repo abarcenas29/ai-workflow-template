@@ -362,11 +362,29 @@ gh workflow run npm-publish.yml --ref main
 
 Pushing a `v*` tag does not publish anything.
 
-Add `NPM_TOKEN` to GitHub repository secrets:
+### Trusted publishing (OIDC)
 
-1. Repository → Settings → Secrets and variables → Actions
-2. New repository secret → Name: `NPM_TOKEN`
-3. Paste npm automation token
+No repository secret is required, and the workflow reads none. Do not add an `NPM_TOKEN` secret — the publish job authenticates to npm through GitHub Actions OIDC.
+
+One-time setup on npmjs.com — package → Settings → Trusted Publisher → GitHub Actions:
+
+- Organization or user: `abarcenas29`
+- Repository: `ai-workflow-template`
+- Workflow filename: `npm-publish.yml` (the filename only, including `.yml`)
+- Environment name: leave blank
+- Allowed actions: include `npm publish` (direct) — `npm stage publish` is always on
+
+The first publish after configuring must succeed within 2 days; otherwise the configuration expires and you must delete and recreate it.
+
+Provenance is automatic for a public repo publishing a public package — no flag, nothing to configure.
+
+The toolchain needs Node ≥ 22.14.0 and npm ≥ 11.5.1. The workflow installs `npm@^11.5.1` on Node 22 and hard-fails if either floor is missed.
+
+After the first successful OIDC publish, go to Settings → Publishing access and choose "Require two-factor authentication and disallow tokens", then revoke any old automation tokens. Note that this disables token-based local publishing.
+
+If you adapt the workflow for your own package, you must (a) configure your own trusted publisher with your org/user, repo, and workflow filename, and (b) change the `github.repository` guard. As shipped, the file publishes nothing for a consumer.
+
+See the npm docs on trusted publishing: <https://docs.npmjs.com/trusted-publishers>.
 
 **Note:** Publish workflow files (`.github/workflows/`) are excluded from consumer sync to prevent conflicts.
 

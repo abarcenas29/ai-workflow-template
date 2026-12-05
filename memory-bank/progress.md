@@ -3,7 +3,7 @@ id: "progress"
 title: "Progress"
 updated: "2026-12-05"
 
-tags: [architect, coder, implementer, deployer, tester, reviewer, tracker, orchestrator, bootstrap, setup, tdd, feature-pipeline, normalization, implementation, discovery, documentation, verification, agent-exercise, knowledgebase, pgvector, mcp, dotenv, chunk-parser, bug-fix, spike, float32array, learned-knowledge, npm, package-structure, readme, security, env-remediation, git, credential, test-hardening, commit, pipeline-follow-up, agents, env-var-shadowing, mcp-config, restart, refactor, configuration]
+tags: [architect, coder, implementer, deployer, tester, reviewer, tracker, orchestrator, bootstrap, setup, tdd, feature-pipeline, normalization, implementation, discovery, documentation, verification, agent-exercise, knowledgebase, pgvector, mcp, dotenv, chunk-parser, bug-fix, spike, float32array, learned-knowledge, npm, package-structure, readme, security, env-remediation, git, credential, test-hardening, commit, pipeline-follow-up, agents, env-var-shadowing, mcp-config, restart, refactor, configuration, oidc, trusted-publishing]
 entities: [vitest, playwright, graphify, memory-bank, husky, tdd-orchestrator, mcp-server, opencode, npm, architecture-context, knowledgebase, pgvector]
 category: "progress"
 ---
@@ -22,6 +22,48 @@ category: "progress"
 - **KB Consolidation + Standardization — `plan/process-kb-consolidation-1.md` — STATUS: ✅ COMPLETED 2026-08-03 (ALL 10 TASKS / 4 PHASES DONE — T10 docs/status finalized in Phase 4)** — 10 tasks / 4 phases. Consolidate duplicate KB projects (re-index `@abarcenas/ai-workflow-template` from source → delete `ai-workflow-template`) and standardize projectId derivation (always use `package.json` `name`). **T1 ✅ 2026-08-03**: canonical scoped project re-indexed (16 chunks, +1). **T3 ✅ 2026-08-03**: `.opencode/agents/tracker.agent.md` "Check Knowledge" step gained projectId derivation guidance (line 30) — `knowledgebase_index` `projectId` SHALL be `require('./package.json').name` (scoped `@abarcenas/ai-workflow-template`), NOT orchestrator `projectName`; 14/14 existing spec-wiring tests pass. **T4 ✅ 2026-08-03**: `knowledge-retrieval.instructions.md` gained `### Canonical projectId` subsection (package.json name = single source of truth). **T5 ✅ 2026-08-03**: `knowledgebase.instructions.md` `knowledgebase_index` row `projectId` now "(required — from `package.json` `name` field)" + tool-detail sentence (scoped package name, single canonical project); **T7 (restart note) ✅ 2026-08-03** (dispatched with T5 — same FILE-03): added `### MCP Server Restart After Configuration Changes` subsection (after graceful-degradation section) + "Restart OpenCode after code changes" cross-reference in the `knowledgebase_search` tool description. **T6 (re-batched) ✅ 2026-08-03**: all 3 orchestrator `projectName` descriptions now read `(extracted from user request (prefer package.json "name" for the canonical scoped projectId))` — `orchestrator.agent.md:25` by the T6 agent; `feature-pipeline.agent.md:20` + `tdd-orchestrator.agent.md:20` by the "T7" coder instance (satisfies T9 spec test #4). **T8 ✅ 2026-08-03**: full Vitest suite `npx vitest run` → **14 files / 273 tests / 0 failures** (REQ-06 exact match); setup sub-suite `npx vitest run scripts/setup` → **6 files / 104 tests / 0 failures** — zero regressions from the additive doc changes (VALIDATION ONLY, no files edited). Remaining: T9 (spec test, Batch B parallel), T10 (memory bank + plan complete). No production code changes.
 
 ## What Works
+
+### 2026-12-05 — npm Trusted Publishing (OIDC) migration: implemented, verified, reviewed, opened as PR #53 (tracker, step 6/6)
+
+**State:** ✅ SUCCESS — PR open, **not merged, not published**. One outstanding human action (first live publish) inside a dated window.
+
+`.github/workflows/npm-publish.yml` now authenticates with GitHub OIDC (`id-token: write`, `contents: read`) instead of a long-lived `NPM_TOKEN`, installs `npm@^11.5.1` itself (Node 22 ships npm 10.9.9, below the floor), asserts node ≥ 22.14.0 / npm ≥ 11.5.1 with a `node -e` check, and runs a bare `npm publish` with no `env:` and no secret reference. `README.md`, `CONTRIBUTING.md` and `CHANGELOG.md` document the release path, the 2-day validation window, automatic provenance and the hardening order.
+
+| Gate | Result |
+|------|--------|
+| `npx vitest run` | 33 files / **1,057 tests**, 0 failures |
+| `npx vitest run --coverage` | stmts **96.45** / branch **93.51** / funcs **97.21** / lines **96.70** |
+| `HEADLESS=true npm test` | 7 passed + 1 pre-existing skip |
+| `node scripts/validate-memory-schema.js` | exit 0 (vacuous on a clean index) |
+| YAML parse / secret scan / floor assertion | parse OK; zero `NPM_TOKEN` · `NODE_AUTH_TOKEN` · `secrets.`; `Toolchain OK: node 25.9.0, npm 11.12.1` |
+| Merge delta | **0** (main 1,057 → working tree 1,057) |
+
+- **Plan found the blocker before code existed:** Node 22's bundled npm is too old for Trusted Publishing, so the workflow installs `npm@^11.5.1` — the plan's key finding, not a later patch.
+- **Review: APPROVE, 0 BLOCKING / 0 MAJOR.** 1 MINOR — `permissions` are workflow-scoped, so `npm ci` lifecycle scripts run in the same `id-token: write` job; optional split into a token-less install/test job with `publish` gated by `needs:`. 2 NITs — `node -e` single-quote fragility, and a plan grep criterion that also matches explanatory comments.
+- **Discrimination proven, not asserted:** injected token → grep red; broken indentation → YAML red at the line; `npm:"9.0.0"` / `node:"22.0.0"` mutants → floor check red naming the right component; unmutated control green.
+- **Delivery:** commit `513c4a4` on `ci/npm-trusted-publishing` → **PR #53** against `main`; built in a worktree off `origin/main` with `SKIP_BUMP=1`, so `package.json`, `.github/workflows/pr-test.yml` and the dated research/spike docs are untouched. Nothing merged, deleted, or published.
+- **⏳ OUTSTANDING (human, time-boxed):** the first live OIDC publish must land before the trusted-publisher configuration's validation window lapses — npmjs.com showed **2026-12-07 03:28 UTC**. Failure to watch: `ENEEDAUTH`. **After the first success**, in order: require 2FA + "disallow tokens" on npmjs.com, revoke the old granular tokens, then delete the GitHub `NPM_TOKEN` secret (DEP-006).
+- **Records:** `docs/tracker-log.md` (Pipeline Summary + Review + Close-Out entries), `docs/TRACKER-INDEX.md`, `memory-bank/activeContext.md`, and a `## Session: 2026-12-05` entry in `.agents/instructions/learned-knowledge.instructions.md`.
+- **Environment:** `knowledgebase_search` NOT executed (PG vector unavailable — `DATABASE_URL` not configured); reported per the graceful-failure contract and not retried.
+
+### 2026-12-05 — npm Trusted Publishing migration: regression verification (unit-tester, step 3/6)
+
+**Verdict:** ✅ PASSED. Change is CI-workflow + docs only; no test file was touched, so this was a regression guard, not new tests (confirmed: no test references `npm-publish`).
+
+| Gate | Command | Result |
+|------|---------|--------|
+| G1 | `npx vitest run` | PASSED — exit 0, 33 files, 1,057 tests |
+| G2 | `npx vitest run --coverage` | PASSED — exit 0; stmts 96.45 / branch 93.51 / funcs 97.21 / lines 96.70; `scripts/**` 94.88/92.73/94.11 |
+| G3 | `HEADLESS=true npm test` | PASSED — exit 0, 7 passed, 1 pre-existing skip |
+| G4 | `node scripts/validate-memory-schema.js` | PASSED — exit 0, clean index (vacuous) |
+
+**Scope checks:** YAML parses (`js-yaml@4` exit 0, top-level `name, on, permissions, concurrency, jobs`). No `NPM_TOKEN` / `NODE_AUTH_TOKEN` / `secrets.` anywhere in `.github/workflows/npm-publish.yml` (grep exit 1). README:367 and CONTRIBUTING:38 mention `NPM_TOKEN` only to say it is retired / must not be added. The `node -e` toolchain assertion was extracted verbatim and run: exit 0, `Toolchain OK: node 25.9.0, npm 11.12.1`. `publishConfig` is `{access: public, provenance: true}` as the docs claim.
+
+**Count arithmetic:** main 1,057 (1,056 + 1 skip) → working tree 1,057 → merge delta **0**. The +8 over the declaration's 2026-11-10 figure of 1,049 is pre-existing drift on main, not from this merge. Skip flip is `describe.skipIf(!existsSync('.opencode/package.json'))`, environmental.
+
+**Discrimination proven:** injected token → grep red; broken indentation → js-yaml red naming line 25; `npm:"9.0.0"` and `node:"22.0.0"` → floor check red naming the right component; unmutated control green throughout. All mutants deleted, worktree removed, `git status` identical to before.
+
+**Open (for reviewer):** `CONTRIBUTING.md:82-96` emergency escape hatch still describes a granular-token local publish — allowed by TEST-005 but the only token-flavoured procedure left. Dated research docs keep historical `NODE_AUTH_TOKEN` references by design (plan D9).
 
 ### 2026-12-05: Tracker — Plain-terms gate line recorded (Feature Pipeline 26)
 
