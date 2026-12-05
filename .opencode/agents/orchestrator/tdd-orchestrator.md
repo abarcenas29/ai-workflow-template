@@ -227,7 +227,7 @@ Every delegation below returns the five-line step report defined in
    field, `TOKENS:` into its estimate field, and `HANDOFF:` into the handoff flag.
 2. **Log** — append one line per step: `step | STATUS | duration | ARTIFACTS | TOKENS | finding (one line)`.
 3. **Gate** — at a confirmation gate, present the five-line step report as the Orchestrator
-   Normalization Block's four lines plus the five lines in their captured form after the rule. Never re-emit
+   Normalization Block's bold lines plus the five lines in their captured form after the rule. Never re-emit
    prose that is not in the report.
 4. **Budget** — if the step's `TOKENS:` is numeric and the cumulative estimate exceeds the
    budget or the step's share, emit one line — `TOKEN BUDGET: {used}/{budget} after step {N} —
@@ -284,7 +284,7 @@ RULES
 
 4. Capture the five-line step report. Parse `ARTIFACTS:` into the log's artifact list, `STATUS:` into its status field, `TOKENS:` into its estimate field, and `HANDOFF:` into the handoff flag. Do not re-read the body.
 5. Append one log line: `1 implementer | STATUS | duration | ARTIFACTS | TOKENS | finding (one line)`. Apply the budget check above.
-6. **Confirmation Gate**: Present the five-line step report as the Orchestrator Normalization Block's four lines plus the five lines in their captured form after the rule — never re-emit prose that is not in the report. Ask: **"Implementer plan is ready. Review the summary above. Confirm to proceed to test-writing?"** Do not advance until user confirms.
+6. **Confirmation Gate**: Present the five-line step report as the Orchestrator Normalization Block's bold lines plus the five lines in their captured form after the rule — never re-emit prose that is not in the report. Ask: **"Implementer plan is ready. Review the summary above. Confirm to proceed to test-writing?"** Do not advance until user confirms.
 
 #### Phase 2: Unit Tester — RED (Parallel Test Writing) ⏸️
 
@@ -340,7 +340,7 @@ RULES
    - Total test cases written
    - Coverage areas addressed
 6. Append the combined RED phase result as one log line: `2 unit-tester (RED) | STATUS | duration | ARTIFACTS | TOKENS | finding (one line)`.
-7. **Confirmation Gate**: Present the five-line step report as the Orchestrator Normalization Block's four lines plus the five lines in their captured form after the rule — never re-emit prose that is not in the report. Ask: **"RED phase complete. All tests are written and expected to fail. Review the summary above. Confirm to proceed to implementation (GREEN phase)?"** Do not advance until user confirms.
+7. **Confirmation Gate**: Present the five-line step report as the Orchestrator Normalization Block's bold lines plus the five lines in their captured form after the rule — never re-emit prose that is not in the report. Ask: **"RED phase complete. All tests are written and expected to fail. Review the summary above. Confirm to proceed to implementation (GREEN phase)?"** Do not advance until user confirms.
 
 #### Phase 3: Coder — GREEN (Parallel Implementation)
 
@@ -439,7 +439,7 @@ RULES
 
 4. Capture the five-line step report and parse it as in Phase 1. Do not re-read the body.
 5. Append one log line: `4 unit-tester (VERIFY) | STATUS | duration | ARTIFACTS | TOKENS | test results + coverage`.
-6. **TDD Loop Decision**: Present the five-line step report as the Orchestrator Normalization Block's four lines plus the five lines in their captured form after the rule — never re-emit prose that is not in the report. Then decide, in this order:
+6. **TDD Loop Decision**: Present the five-line step report as the Orchestrator Normalization Block's bold lines plus the five lines in their captured form after the rule — never re-emit prose that is not in the report. Then decide, in this order:
    - **Resolve the threshold first**: `minCoverage` is either a **declared** percentage — a row in the `## Coverage thresholds` table of `.agents/config/quality-gates.md`, or a `minCoverage=` the user stated verbatim and you logged as `user-declared` — or it is `NOT DECLARED`. Never treat `90`, or any other number appearing in this file, as a substitute for a declaration.
    - **Tests fail**: classify a `STATUS: failed` report first — **transient** (tool error, timeout, rate limit, or no output) → retry the VERIFY delegation up to 3 attempts with 2s / 4s / 8s backoff, logging each attempt, then treat it as ambiguous; **ambiguous** (neither class fits, or the retry cap is reached) → stop and ask the user; **substantive** (a real failing test) → Report failures to user. Ask: "Tests failed. Options: (1) Loop back to GREEN phase to fix implementation, (2) Loop back to RED phase to fix tests, (3) Abort pipeline."
    - **All tests pass AND `minCoverage` is `NOT DECLARED`** — the coverage gate is **advisory**. Report the measured percentage as measured, append one log line `4 unit-tester (VERIFY) | coverage {X}% measured | GATES: NOT DECLARED | advisory — no threshold declared`, leave the TDD iteration counter untouched, and proceed to Phase 5. Do **not** write "below threshold", do **not** claim a gate failed, do **not** loop back to Phase 2 on coverage, and do **not** compare the measurement to a number this file invented. Advisory suspends only the coverage comparison: the RED → GREEN → VERIFY cycle still runs as written, and a failing test still takes the branch above.

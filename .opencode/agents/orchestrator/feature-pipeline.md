@@ -206,7 +206,7 @@ RULES
    - **ambiguous** — the failure fits neither class, or the retry cap is reached. Stop and ask the user.
    The point is re-run elimination: one retry costs one delegation, a pipeline re-run costs every delegation again.
 9. **Confirmation Gate**: If the current agent is in the `confirmationGates` list (default: `["implementer"]`):
-   - Present the five-line step report as the Orchestrator Normalization Block's four lines plus the five lines verbatim after the rule — never re-emit prose that is not in the report.
+   - Present the five-line step report as the Orchestrator Normalization Block's bold lines plus the five lines verbatim after the rule — never re-emit prose that is not in the report.
    - Ask: **"{agent_name} output is ready. Review the summary above. Confirm to proceed to the next step?"**
    - **Do not advance** to the next pipeline step until the user explicitly confirms.
    - If the user confirms, log "Confirmation gate passed" in the log file.

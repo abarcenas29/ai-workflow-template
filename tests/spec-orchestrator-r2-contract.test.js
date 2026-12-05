@@ -684,7 +684,7 @@ describe('structural invariants (plan T24 row)', () => {
     ).toBe(8)
   })
 
-  it('communication.instructions.md keeps the four bold lines, once each, in order', () => {
+  it('communication.instructions.md keeps the four derived bold lines, once each, in order, and one plain-terms line', () => {
     const content = readRepoFile('.agents/instructions/communication.instructions.md')
     const boldLines = ['**Bottom line:**', '**Files:**', '**Blocker:**', '**Next:**']
 
@@ -704,6 +704,17 @@ describe('structural invariants (plan T24 row)', () => {
     for (const line of boldLines) {
       expect(block.content.includes(line), `the normalization fence must carry ${line}`).toBe(true)
     }
+
+    expect(
+      countOccurrences(block.content, '**In plain terms:**'),
+      'the normalization fence must carry exactly one plain-terms line'
+    ).toBe(1)
+    const plainIndex = block.content.indexOf('**In plain terms:**')
+    expect(
+      plainIndex > block.content.indexOf('**Blocker:**') &&
+        plainIndex < block.content.indexOf('**Next:**'),
+      'the plain-terms line must sit between Blocker and Next'
+    ).toBe(true)
   })
 
   it.each(FILE_ROWS)(
