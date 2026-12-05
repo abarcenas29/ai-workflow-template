@@ -11,9 +11,9 @@
 "runBaseline":{"wayfinding":20702,"sixCoder":18336},
 "targets":{"singleSpawn":0.6,"wayfinding":0.4,"sixCoder":0.6,"sixCoderRetired":0.7},
 "r2Delta":{"$comment":"Orchestrator blocks only; featureR1Live's +57 B is a digest shift.","total":188,"stepKeyAttempt":37,"idempotence":103,"returnRewrite":48},
-"proseDelta":{"communication":2472,"stepReport":1141,"total":3613},
+"proseDelta":{"communication":3724,"stepReport":1141,"total":4865},
 "stepReportMaxBytes":1150,
 "staticGrowth":{"$comment":"current - baseline === growth; only orchestrator feeds break-even.","baseline":{"orchestrator":26209,"featurePipeline":16650,"tddOrchestrator":30905},"current":{"orchestrator":28316,"featurePipeline":22824,"tddOrchestrator":41538},"growth":{"orchestrator":2107,"featurePipeline":6174,"tddOrchestrator":10633}},
-"runProse":{"$comment":"Loaded once per run; growth is what a run pays back (plan's 671 B estimate superseded).","stepReport":1141,"communication":24558,"stepReportBaseline":0,"communicationBaseline":22086,"growth":3613},
+"runProse":{"$comment":"Loaded once per run; growth is what a run pays back (plan's 671 B estimate superseded). Re-pinned after the plain-terms gate line landed: reported communication growth exceeded the pre-change pin, accepted rather than trimmed.","stepReport":1141,"communication":25810,"stepReportBaseline":0,"communicationBaseline":22086,"growth":4865},
 "perSpawnSaving":{"standard.write":2073,"standard.handoff":2000,"standard.write+budget":2035,"parallelCoder":2011},
-"breakEven":{"$comment":"T35 trim: ceil(5720/2073)=3; ceiling case ceil(5720/1991)=3.","staticGrowthOrchestrator":5720,"perSpawnSaving":2073,"breakEvenSpawns":3,"byPipeline":{"orchestrator":3,"featurePipeline":null,"tddOrchestrator":null},"quickFix":{"steps":3,"saving":6011,"net":291},"wayfinding":{"steps":7,"saving":14011,"net":8291},"sixCoder":{"steps":6,"saving":12066,"net":6346}}}
+"breakEven":{"$comment":"Re-pinned 2026-12-05 after the plain-terms gate line: staticGrowthOrchestrator 6972; ceil(6972/2073)=4; ceiling case ceil(6972/1991)=4. Accepted regression: a 3-spawn quick-fix is now a net loss (3 < 4 break-even spawns).","staticGrowthOrchestrator":6972,"perSpawnSaving":2073,"breakEvenSpawns":4,"byPipeline":{"orchestrator":4,"featurePipeline":null,"tddOrchestrator":null},"quickFix":{"steps":3,"saving":6011,"net":-961},"wayfinding":{"steps":7,"saving":14011,"net":7039},"sixCoder":{"steps":6,"saving":12066,"net":5094}}}

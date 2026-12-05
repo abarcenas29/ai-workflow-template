@@ -381,14 +381,17 @@ orchestrator emits exactly this, in this order:
 **Bottom line:** <one sentence>
 **Files:** <paths, verbatim>
 **Blocker:** <none, or what is needed>
+**In plain terms:** <at most two sentences: what this step achieved, and what it needs from you>
 **Next:** <one step>
 ---
 <sub-agent output, verbatim and unmodified>
 ```
 
-- Four bold lines in that fixed order, then a `---` rule, then the sub-agent's
+- Five bold lines in that fixed order, then a `---` rule, then the sub-agent's
   output verbatim — no re-authoring, no paraphrase, no summary replacing the
-  output.
+  output. Four of the five are read off the report's fields; the fifth, In plain
+  terms, is written by the orchestrator and is the only line that is not a field
+  reading.
 - Every file path and every finding the report carries survives the normalization: the
   relay copies the captured lines, and the captured lines are already capped (see the
   capture caps below).
@@ -401,33 +404,44 @@ orchestrator emits exactly this, in this order:
   field.
 - The sub-agent's output at a gate is its five-line step report
   (`.agents/config/step-report.md`), relayed verbatim after the `---` rule. The four bold
-  lines are derived from it — bottom line from `STATUS` plus one sentence, Files from
-  `ARTIFACTS`, Blocker from `QUESTIONS`, Next from the pipeline's next step — and nothing
-  else is re-emitted: no prose summary above the report, no restatement of it below.
+  lines that are field readings are derived from it — bottom line from `STATUS` plus one
+  sentence, Files from `ARTIFACTS`, Blocker from `QUESTIONS`, Next from the pipeline's next
+  step — and nothing else is re-emitted: no prose summary above the report, no restatement
+  of it below. The fifth, In plain terms, is drawn from the same five captured lines —
+  `STATUS` read in ordinary words, plus `QUESTIONS` when it is not `none` — and never from
+  the sub-agent's body, which the orchestrator has not read.
 - The report is relayed in the form it was captured in. The caps apply at capture, before
   the gate: `previous_step_summary` at 40 words, `QUESTIONS` at three numbered items,
   `ARTIFACTS` as paths only (`.agents/config/step-report.md`, `## Caps`). The gate copies
   those capped lines and never re-expands them, so it cannot become the place the full
   prose reappears. When a field was cut, the gate carries one extra line, `CAPPED: {field}`,
-  naming the field — the same cut the orchestrator log records. Uncut, a gate is four bold
-  lines plus five report lines: nine of the forty a reply may use.
+  naming the field — the same cut the orchestrator log records. Uncut, a gate is five bold
+  lines plus five report lines: ten of the forty a reply may use.
 - Two line shapes follow from the five `STATUS` values: a failed or blocked step reads
   `Next: resume session {id}`, and a deferred step reads `Blocker: deferred — {unblocker}`
   while the pipeline continues with the steps that do not depend on it. Neither shape adds
-  a bold line or re-authors the report.
+  a sixth bold line or re-authors the report.
 - This adds no exemption and lifts no cap. The saving comes from the producer emitting five
   lines instead of prose; the relay is still byte-for-byte, so Exemption 2 still governs.
+  The In plain terms line is not relayed text, so Exemption 2 does not reach it: it is the
+  orchestrator's own sentence, capped at two, carrying no path, no finding, and no fact the
+  five captured lines do not already hold. It sits above the `---` rule, and everything below
+  that rule is untouched — the permission granted here is one line wide, above the rule.
   The report is lossy by design: "every finding survives" means every finding the report
   carries, and `ARTIFACTS:` is what the tracker reads for everything behind it.
 
 Cost: the orchestrator cannot compress a rambling report, so the reader may
 see length the orchestrator is not allowed to fix — though a five-line report is already
-bounded, so that length is now nine lines rather than a transcript. Risk: a relay is a copy
+bounded, so that length is now ten lines rather than a transcript. Risk: a relay is a copy
 operation, so a truncated relay silently loses a finding — which is why "every
 finding survives" is stated as a rule and not as a suggestion. The one deliberate
 truncation is the capture cap: it is declared in a `CAPPED: {field}` line rather
 than absorbed silently, and `ARTIFACTS:` still points the tracker at the file that holds
 what was cut.
+Cost of the plain-terms line: one more line per gate, ten instead of nine, and a second place
+a misreading of the step can appear. Risk: a gloss can contradict the report it glosses — it is
+bounded to two sentences, carries no path and no finding of its own, and where the two
+disagree the verbatim report is what the pipeline acts on and what the reviewer flags.
 
 ## Project Override
 

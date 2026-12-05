@@ -245,7 +245,7 @@ RULES
 8b. **Parked steps** — A5.
 
 9. **Confirmation gate.** For an agent in `confirmationGates` (default: `["researcher", "implementer", "scope"]`):
-   - Present the captured five-line report as the Orchestrator Normalization Block's four lines plus the five verbatim; never re-emit prose that is not in the report.
+   - Present the captured five-line report as the Orchestrator Normalization Block's bold lines plus the five verbatim; never re-emit prose that is not in the report.
    - On a `failed` or `blocked` step the gate text carries A1's resume line, so the next actor resumes that session.
    - Ask: **"{agent_name} output is ready. Review the summary above. Confirm to proceed to the next step?"** and **do not advance** until the user explicitly confirms.
    - Confirmed: log "Confirmation gate passed". Rejected: ask "What would you like to do? Options: (1) Re-run with feedback, (2) Skip this phase, (3) Abort pipeline." and act on the choice.

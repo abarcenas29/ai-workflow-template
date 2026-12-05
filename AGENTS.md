@@ -20,6 +20,17 @@ Put project-specific agent rules in `AGENTS.project.md` at the repository root. 
 3. **Track progress** — Update `memory-bank/activeContext.md` and `memory-bank/progress.md` after each task (see `.agents/instructions/task-implementation.instructions.md`)
 4. **Maintain context** — Keep memory bank files updated (see `.agents/instructions/memory-bank.instructions.md`)
 
+## Reading a Confirmation Gate
+
+When an orchestrator pauses at a confirmation gate it prints a short block, then the
+subagent's five-line step report unchanged. The fourth bold line of that block,
+`**In plain terms:**`, is the orchestrator's own plain-language sentence (at most two) saying what the step
+achieved and what it needs from you — read that line first when the report beneath it is dense.
+The report itself is the evidence: it is relayed verbatim and never rewritten, and where the
+two disagree the report wins. Cost: one extra line per gate. Risk: a gloss can be wrong, which
+is why the verbatim report stays authoritative. The binding rules for both live in
+`.agents/instructions/communication.instructions.md`, `## Orchestrator Normalization Block`.
+
 ## Instructions Reference
 
 | Scope | File |

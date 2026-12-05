@@ -1,7 +1,7 @@
 ---
 id: "tracker-log"
 title: "Tracker Log"
-updated: "2026-11-18"
+updated: "2026-12-05"
 tags: [architect, researcher, coder, implementer, tester, reviewer, tracker, orchestrator, bootstrap, setup, configuration, refactor, tdd, research, spike, implementation, decision, discovery]
 doc_type: "tracker-log"
 ---
@@ -3590,3 +3590,78 @@ Re-ran all four declared gates after the reviewer's two MAJOR fixes (`resolvePru
 ### Notes / Follow-up
 - Test count arithmetic: HEAD 1049 (1047 passed + 2 skipped) → working 1057 (1057 passed + 0 skipped). `1057 = 1049 + 8` new tests; the 2 skips flipped to running because `.opencode/opencode.json` and `.opencode/package.json` now exist locally but are still untracked — commit them or a fresh clone will skip PLUG-002/PLUG-003 again.
 - `docs/tracker-log.md`, `docs/TRACKER-INDEX.md`, `memory-bank/activeContext.md` and `memory-bank/progress.md` should record that the prune exemption is channel-scoped and that root `opencode.json` survives even `--force`.
+
+---
+
+## Feature Pipeline 26: Plain-Terms Gate Line — A Fifth Bold Line Above the Verbatim Relay
+
+**Date:** 2026-12-05
+**Status:** ✅ SUCCESS — 33 files / **1,057 tests** passing, 0 failures; targeted contract suite 43/43; reviewer **no BLOCKING** (1 documentation-only MAJOR + 1 MINOR + 2 COSMETIC, all applied). **Nothing was committed.**
+**Pipeline:** implementer (plan) → coder (attempt 1: T1–T4, T5 blocked) → coder (attempt 2: budget fixture re-pinned) → reviewer → coder (attempt 3: 4 findings applied) → tracker (this entry)
+
+### Summary
+
+A confirmation gate now reads in plain language without its evidence being rewritten. Every gate carries a fifth bold line, `**In plain terms:**`, immediately above the `---` rule: at most two sentences saying what the step achieved and what it needs from the reader, drawn only from the step's `STATUS` and `QUESTIONS` — never from the subagent's body, no file path, no finding. The subagent's five-line step report below the rule stays **byte-for-byte verbatim**, so the gloss sits above the relay rather than replacing it; where the two disagree, the report is authoritative and the pipeline acts on it.
+
+The preference ships through `AGENTS.md`, so a consuming project inherits it; `.agents/instructions/communication.instructions.md` holds the binding rule. The work is prose plus one assertion — no agent gained a permission, no new gate, no runtime change.
+
+### Execution Steps
+
+| # | Agent | Status | Result |
+|---|---|---|---|
+| 0 | implementer (plan) | ✅ | `plan/feature-plain-terms-gate-line-v1.md` — 5 tasks / 3 batches (A: T1 ∥ T2; B: T3 ∥ T4; C: T5 gate), with the exact prose for the fence line, the `AGENTS.md` section, and the cost/risk sentence, so the coder authored nothing. Read the constraints out of the committed tests rather than assuming them. |
+| 1 | coder (attempt 1) | ⛔ BLOCKED | T1–T4 applied exactly (7 in-place edits, `AGENTS.md` section, 6 spec sentences, contract test) and the target contract passes **43/43** with discrimination proven — but T5's full-suite gate failed substantively, not cosmetically (see the budget decision below). The fixture was **not** re-pinned; the conflict was escalated. |
+| 2 | coder (attempt 2) | ✅ | Fixture and test re-pinned to measured values after the decision was accepted; the two quick-fix assertions were inverted under a named, dated comment block (no silent loosening, no deletion, exact-value pins retained); wayfinding and six-coder assertions kept at original strength. Plan TEST-03 corrected `4→0` to `4→1`. Full suite green at **1,057**. |
+| 3 | reviewer | ✅ | **No BLOCKING.** 1 MAJOR (documentation): `activeContext.md` / `progress.md` still reported `⛔ BLOCKED` and "1 failed" while the same diff was green. 1 MINOR (the relaxed guard is bounded only by retained pins — say so), 2 COSMETIC. Guard relaxation judged **sound**; verbatim guarantee intact; counts consistent; contract test discriminates. |
+| 4 | coder (attempt 3) | ✅ | All 4 findings applied: stale `BLOCKED` marked **SUPERSEDED** with the resolving date and new numbers; budget comment bounded and dated; `AGENTS.md` gloss capped at "(at most two)"; plan staged. Verify: targeted **84/84**, full suite 33 files / **1,057 passed**. |
+| 5 | tracker | ✅ | This entry, the index rows, the memory-bank summary, and the learned-knowledge session. No source, test, or plan file edited. |
+
+### Files Produced / Modified
+
+| File | Description |
+|---|---|
+| `.agents/instructions/communication.instructions.md` | **MODIFIED** — seven in-place edits, no new heading. Fence gains `**In plain terms:**` between `**Blocker:**` and `**Next:**`; four count sentences move four → five; the derived/authored split is stated once; `nine of the forty` → `ten of the forty`; "a bold line" → "a sixth bold line"; the "Exemption 2 does not reach it / one line wide, above the rule" bullet; the cost/risk sentence for the new line. **24,558 → 25,810 B.** |
+| `AGENTS.md` | **MODIFIED** — new `## Reading a Confirmation Gate` section (+11/−0; headings 10 → 11): names the fourth bold line as the orchestrator's own plain-language sentence **(at most two)**, says what the step achieved and what it needs, and names `.agents/instructions/communication.instructions.md` (`## Orchestrator Normalization Block`) as the binding source. Findability and intent only — it restates no rule. |
+| `.opencode/agents/orchestrator/orchestrator.md`, `feature-pipeline.md`, `tdd-orchestrator.md` | **MODIFIED** — six sentences dropped their hard count (`the Orchestrator Normalization Block's four lines plus the five` → `bold lines plus the five`). **Byte-neutral** (`four` and `bold` are both 4 characters), so subordinate byte pins were unaffected. |
+| `tests/spec-orchestrator-r2-contract.test.js` | **MODIFIED** — test retitled to "…four derived bold lines, once each, in order, and one plain-terms line"; gained a **fence-scoped** `countOccurrences(block.content, '**In plain terms:**') === 1` and a `Blocker < plain < Next` index-order assertion. 43/43. |
+| `tests/spec-delegation-budget.test.js` | **MODIFIED (attempt 2)** — re-pinned to the measured values. The two quick-fix assertions are now `expect(steps).toBeLessThan(breakEvenSpawns)` and `expect(net).toBeLessThan(0)`, inside a named, dated **KNOWNLY ACCEPTED REGRESSION** comment block that states the regression and the condition that would restore the old assertion. Exact-value pins (`net −961`, `steps 3`, `saving 6,011`, `breakEvenSpawns 4`) retained at full strength; wayfinding and six-coder assertions unchanged. |
+| `tests/fixtures/delegation-budget.json` | **MODIFIED (attempt 2)** — `runProse` / `proseDelta` / `staticGrowth` / `breakEven` re-pinned: `communication` **25,810 B**, run-prose growth **4,865 B**, `staticGrowthOrchestrator` **6,972 B**, `breakEvenSpawns` **4**, `quickFix.net` **−961**. A `$comment` records the re-pin date, the accepted regression, and the arithmetic (`ceil(6972/2073) = 4`). |
+| `plan/feature-plain-terms-gate-line-v1.md` | **MODIFIED** — TEST-03's expectation corrected from `4 → 0` to `4 → 1` (it counts the label inside the fence only). |
+| `memory-bank/activeContext.md`, `memory-bank/progress.md` | **MODIFIED** — attempt-1 `⛔ BLOCKED` marked **SUPERSEDED** (same date) with the resolving numbers; the attempt-2 resolution and the accepted budget regression recorded. |
+| `docs/communication-standard/reviewer.md` | **NEW (orchestrator handoff apply)** — the reviewer record: guard-relaxation assessment, verbatim-format check, count consistency, contract-test discrimination, the MAJOR/MINOR/COSMETIC findings, and the gate citation caveats. |
+
+**Deliberately not changed:** no agent frontmatter, permission or allowlist; no `opencode.json`; no `scripts/`; no new `##` heading in the communication standard (the contract test pins exactly eight); the four existing bold labels keep their order and their single occurrence.
+
+### Key Decisions
+
+- **Override the relay rule the contained way — gloss above, never rewrite below.** The report is not re-authored, paraphrased, or summarised; it is glossed one line above itself. Cost: every gate reply grows one line (gate goes 9 → 10, still under the 40-line cap). Risk: a gloss can be wrong — which is why the standard and `AGENTS.md` both keep "where they disagree, the report wins".
+- **The gloss is derived from the same fields the other lines come from.** `STATUS` and `QUESTIONS` are what the orchestrator actually holds; sourcing the gloss from the subagent's body would be invention, and the orchestrator does not read the body.
+- **No new `##` heading, and the label is bolded exactly once.** Committed tests pin the standard at eight headings and pin each bold label to a single occurrence inside the fence, so the prose names the line without asterisks ("the In plain terms line"). Amend in place; do not add a section.
+- **🟠 Accepted budget regression — the one decision worth carrying forward.** The mandated prose costs **1,252 B** more than the previous pin (24,558 → **25,810 B**). That moves `runProse.growth` 3,613 → **4,865**, `breakEven.staticGrowthOrchestrator` 5,720 → **6,972**, `breakEvenSpawns` **3 → 4**, and the 3-spawn quick-fix from **+291 B to −961 B**. The fixture's own header forbids loosening a value to make a ceiling pass, so the conflict was escalated rather than re-pinned silently; **the user knowingly accepted the weakened guard rather than trimming the prose to fit.** The weakness is bounded, not unbounded: the exact-value pins (`net −961`, `steps 3`, `saving 6,011`, `breakEvenSpawns 4`, `byPipeline.orchestrator 4`) still catch drift in either direction, and the stronger pipeline shapes are untouched — wayfinding (7 spawns, +7,039) and six-coder (6 spawns, +5,094) still clear break-even. **Removing those pins would hollow the guard**, which is why the reviewer's MINOR asked for the bound to be stated.
+- **Byte-neutral edits as the count-fix technique.** `four lines plus` → `bold lines plus` is byte-identical, so the six orchestrator-spec sentences could be corrected without moving byte pins that depend on those files.
+- **Apply the reviewer's documentation finding rather than defer it.** Two live status lines for one step (`⛔ BLOCKED` in Current Focus, "1 failed" in What's Left) alongside a green suite is a contradiction a reader cannot resolve; the earlier state is now marked SUPERSEDED with the resolving date and numbers.
+- **One assertion added at the contract layer, none deleted.** The new line is pinned where the existing four are pinned; the budget test keeps every exact-value assertion and inverts only the two aggregate ones.
+
+### Verification Results
+
+| Check | Result |
+|---|---|
+| `npx vitest run` (full suite) | ✅ **33 files / 1,057 passed / 0 failed** (coder attempts 2 and 3, independently re-run) |
+| Targeted suites (attempt 3) | ✅ **84/84** |
+| `tests/spec-orchestrator-r2-contract.test.js` | ✅ **43/43**; discrimination proven — deleting the fence line fails exactly the new assertion (42 pass), restoring it returns 43 |
+| Byte pins | ✅ `communication.instructions.md` **25,810 B**; run-prose growth **4,865 B**; `staticGrowthOrchestrator` **6,972 B** |
+| Playwright smoke | ✅ 7 passed |
+| `node scripts/validate-memory-schema.js` | ✅ exit 0 — **vacuous** on a clean index (validates staged files only) |
+| Verbatim guarantee | ✅ report below `---` unchanged byte-for-byte; the new line is scoped "one line wide, above the rule" |
+| Count consistency | ✅ every count in the standard moved to five; no stale `four lines` remains across the three orchestrator specs |
+| Reviewer verdict | ✅ no BLOCKING; 4 findings (1 MAJOR docs, 1 MINOR, 2 COSMETIC), all applied |
+| Git state | ⚠️ **Nothing committed.** All work sits in the working tree |
+
+### Notes / Follow-up
+
+- **Nothing was committed** — the coder prepared and verified the change; the orchestrator owns git.
+- **The plan's frontmatter still reads `status: Planned`.** The tracker does not edit plan files; the actual state is this entry plus the plan's own completed task rows.
+- **The budget guard is weaker by design, and bounded by pins.** Any future change that removes the exact-value assertions in `tests/spec-delegation-budget.test.js` (the `-961`, `3`, `6,011`, `4` pins) converts a measured, bounded regression into an unguarded one. A future prose addition to this file should be costed against this test **before** it is written, not after — the plan estimated 671 B of growth and the measured value was **3,724 B** (≈5.5×).
+- **Consumer distribution:** the rule reaches consumers through `.agents/` and the root `AGENTS.md` sync. A consumer whose `AGENTS.md` is locally modified is skipped by the unmodified-or-`--force` rule, so it will not receive the new section — the known root-file sync behaviour, unchanged here.
+- **G4 is cited but vacuous** under a clean index; the reviewer said so explicitly rather than treating it as evidence.
+- `knowledgebase_search` **NOT executed** (PG vector unavailable — `DATABASE_URL` not configured); reported per the graceful-failure contract and not retried.
